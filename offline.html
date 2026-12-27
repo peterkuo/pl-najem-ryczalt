@@ -1,120 +1,1275 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="PL">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="pl-najem-ryczalt — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Poland private rental mandatory Ryczałt tax calculator (8.5% up to PLN 100k / PLN 200k spouses, 12.5% above) and statutory kaucja deposit cap checker (12x standard / 6x occasional) offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="pl-najem-ryczalt">
-  <meta property="og:description" content="pl-najem-ryczalt — a simple offline counter for phones, tablets and desktops.">
-  <title>pl-najem-ryczalt</title>
+  <meta property="og:title" content="PL Rental Ryczałt 8.5%">
+  <meta property="og:description" content="Calculate Poland private rental Ryczałt 8.5% / 12.5% tax (100k / 200k spouse cap), Art. 63 full-PLN rounding, and statutory kaucja deposit limit offline.">
+  <title>PL Rental Ryczałt 8.5%</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efede4;
+  --ink: #243028;
+  --muted: #556359;
+  --accent: #2f5746;
+  --accent-hover: #244537;
+  --accent-soft: #e6eee9;
+  --warn: #8a5410;
+  --warn-bg: #fbf2e1;
+  --warn-line: #e4c98e;
+  --danger: #8e2c22;
+  --danger-bg: #fbeae7;
+  --danger-line: #e0b3ad;
+  --line: #dad7cd;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 10px;
+  font: 100%/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(8px, 1.5svh, 14px); }
 }
 @media (max-width: 600px) {
-  :root { --top-gap: 12px }
+  :root { --top-gap: 8px; }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 8px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
+@media screen {
+  [hidden] { display: none !important; }
+}
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.title-row strong {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  flex: none;
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  user-select: text;
+  -webkit-user-select: text;
+  font-variant-numeric: tabular-nums;
+}
+
+.beta-tag { font-weight: 500; }
+.byline { opacity: 0.86; }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, input[type="number"], input[type="text"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: 11px;
+  touch-action: manipulation;
+}
+
+button, select, #offline {
+  border: 1px solid transparent;
+  background: var(--soft);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+button:active { filter: brightness(0.93); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  padding: 0 14px;
+  font-weight: 700;
+  flex: none;
+}
+
+.law-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  color: var(--warn);
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.inline-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mobile-summary {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.ms-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.ms-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ms-mid {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ms-mid strong {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ms-pct {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.ms-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.ms-sub strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 13px;
+}
+
+.tabs button {
+  background: transparent;
+  min-height: var(--tap-min);
+  padding: 7px 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.panel {
+  display: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+
+.panel.is-active {
+  display: grid;
+}
+
+@media (min-width: 861px) {
+  .mobile-summary, .tabs { display: none; }
+  .workspace {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: start;
+  }
+  .panel { display: grid; }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+}
+
+.field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+
+.label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.hint-inline {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.field-note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+.price-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding-inline-end: 12px;
+}
+
+.price-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.price-box input {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 8px 12px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.unit-tag {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  flex: none;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  flex: 1 1 0;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.preset-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.seg-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 10px;
+  min-height: 48px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: start;
+}
+
+.seg-btn.compact {
+  align-items: center;
+  text-align: center;
+  min-height: 44px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.seg-btn strong {
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.seg-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.adv-details, .sched-details {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+
+.adv-details summary, .sched-details summary {
+  padding: 6px 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.adv-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.grid-2-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.grid-2-inputs input, .grid-2-inputs select {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.hero-card { gap: 4px; padding: 10px 14px; }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-pill.is-exempt {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status-pill.is-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.status-pill.is-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#heroTotal {
+  font-size: clamp(1.6rem, 3vw, 1.98rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-pct {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.hero-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.summary-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.tile {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 9px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+
+.tile span {
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+
+.tile strong {
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.tile.is-danger {
+  background: var(--danger-bg);
+  border-color: var(--danger-line);
+}
+
+.tile.is-danger strong {
+  color: var(--danger);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.bd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.bd-table th, .bd-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.bd-table th.num, .bd-table td.num, .bd-table tfoot td {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.bd-table thead th {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom-width: 1.5px;
+}
+
+.bd-table .total-row th, .bd-table .total-row td {
+  font-weight: 700;
+  border-top: 1.5px solid var(--ink);
+  background: var(--bg);
+}
+
+.bd-table .grand-row th, .bd-table .grand-row td {
+  font-weight: 700;
+  color: var(--accent);
+  border-bottom: 0;
+}
+
+.kaucja-box, .compare-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 7px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.kaucja-box.is-danger {
+  background: var(--danger-bg);
+  border-color: var(--danger-line);
+}
+
+.kaucja-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.kaucja-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kaucja-grid small, .compare-grid small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.kaucja-grid strong, .compare-grid strong {
+  font-size: 0.86rem;
+}
+
+.compare-title {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cmp-save strong {
+  color: var(--accent);
+}
+
+.sched-table {
+  margin-top: 4px;
+  font-size: 0.76rem;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.btn-primary, .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 12px;
+}
+
+.btn-ico {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.42;
+}
+
+.print-only-header { display: none; }
+
+@media (max-width: 860px) {
+  .hero-card { display: none; }
+}
+
+@media (max-width: 520px) {
+  .summary-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .compare-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .compare-grid strong { font-size: 0.8rem; }
+  .action-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .action-row button { padding: 8px 6px; font-size: 0.82rem; }
+}
+
+@media (max-width: 350px) {
+  .seg-2 { grid-template-columns: 1fr; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .kaucja-grid { grid-template-columns: 1fr; }
+  .action-row { grid-template-columns: 1fr; }
+}
+
+/* Dialog, language selector, share button (R053), install & version history */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+.dialog-head {
+  position: sticky;
+  top: -20px;
+  z-index: 2;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0 8px;
+  margin-top: -10px;
+  border-bottom: 1px solid var(--line);
+}
+h2 { margin: 0; }
+h3 { margin: 1rem 0 0.25rem; font-size: 1rem; }
+p { margin-top: 0.25rem; }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0.75rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+.lang-row label { font-weight: 600; flex: none; }
+.lang-row #language { flex: 1 1 auto; min-width: min(8rem, 100%); max-width: 100%; }
+
+.dialog-share-row {
+  margin-top: 0.65rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.dialog-share-btn {
+  width: 100%;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: 0.92rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+#toast {
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast.has-action { pointer-events: auto; }
+#undoBtn[hidden] { display: none; }
+#undoBtn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  [hidden] { display: none !important; }
+  body { padding: 0; background: #fff; color: #000; display: block; }
+  main { width: 100%; max-width: none; display: block; }
+  .topbar, .mobile-summary, .tabs, #panelCalc, .action-row, dialog, #toast { display: none !important; }
+  #panelBreakdown { display: block !important; }
+  .hero-card { display: grid !important; }
+  .print-only-header { display: block; margin-bottom: 12px; border-bottom: 1.5px solid #243028; padding-bottom: 8px; }
+  .print-only-header h1 { margin: 0 0 4px; font-size: 16pt; }
+  .print-only-header p { margin: 0; font-size: 10pt; color: #444; }
+  .card { border-color: #bbb; margin-bottom: 10px; background: #fff; }
+  .hero-card, .kaucja-box, .compare-box, .bd-table tr { break-inside: avoid; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">pl-najem-ryczalt</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">PL Rental Ryczałt 8.5%</strong>
+          <span class="region-badge" data-text="regionBadge" dir="ltr">PL · Poland</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Legal Basis" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <aside id="lawExpiryBanner" class="law-banner" role="status" hidden>
+      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3L2 20h20L12 3z"/>
+        <path d="M12 9v5"/>
+        <circle cx="12" cy="17.2" r=".8" fill="currentColor"/>
+      </svg>
+      <span data-text="lawExpiryWarn">Notice: Law reference period (2025–2026) has passed review date — verify rates against latest official MF/KAS announcements.</span>
+    </aside>
+
+    <section id="mobileSummaryBar" class="mobile-summary" aria-live="polite">
+      <div class="ms-top">
+        <span class="ms-label" data-text="heroLabel">Annual Ryczałt Tax (PIT-28)</span>
+        <span id="msStatusPill" class="status-pill">8.5% only</span>
+      </div>
+      <div class="ms-mid">
+        <strong id="msTotal" class="num" dir="ltr">0,00 zł</strong>
+        <span id="msEffRate" class="ms-pct num" dir="ltr">8.50%</span>
+      </div>
+      <div class="ms-sub num" dir="ltr">
+        <span><span data-text="tileTax85">8.5% Tax</span>: <strong id="msTax85">0 zł</strong></span>
+        <span><span data-text="tileTax125">12.5% Excess</span>: <strong id="msTax125">0 zł</strong></span>
+        <span><span data-text="tileKaucja">Kaucja Cap</span>: <strong id="msKaucja">OK</strong></span>
+      </div>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Inputs</button>
+      <button id="tabBreakdown" type="button" role="tab" aria-selected="false" aria-controls="panelBreakdown" data-text="tabBreakdown">Tax &amp; Kaucja</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCalc" class="panel is-active" aria-labelledby="tabCalc">
+        <div class="card controls-card">
+          <div class="field">
+            <div class="field-head">
+              <label for="rentInput" class="label" data-text="rentLabel">Monthly rent (czynsz najmu)</label>
+              <small class="hint-inline" data-text="rentHint">Landlord's rental income excluding refundable kaucja</small>
+            </div>
+            <div class="price-box">
+              <input id="rentInput" type="text" inputmode="decimal" autocomplete="off" size="1" value="3500" dir="ltr">
+              <span class="unit-tag" dir="ltr">PLN</span>
+            </div>
+            <div class="preset-row" role="group" aria-label="Preset rents">
+              <button type="button" class="preset-btn num" data-preset="2500" data-text="preset2k5">2.5k</button>
+              <button type="button" class="preset-btn num" data-preset="3500" data-text="preset3k5">3.5k</button>
+              <button type="button" class="preset-btn num" data-preset="5000" data-text="preset5k">5k</button>
+              <button type="button" class="preset-btn num" data-preset="9000" data-text="preset9k">9k</button>
+              <button type="button" class="preset-btn num" data-preset="18000" data-text="preset18k">18k</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label" data-text="thresholdLabel">Taxpayer &amp; 8.5% annual cap</span>
+            <div class="seg-2" role="group">
+              <button id="modeIndBtn" type="button" class="seg-btn" aria-pressed="true">
+                <strong data-text="modeIndBtn">Individual · 100k zł</strong>
+                <small data-text="modeIndSub">8.5% ≤ 100k, 12.5% above</small>
+              </button>
+              <button id="modeSpouseBtn" type="button" class="seg-btn" aria-pressed="false">
+                <strong data-text="modeSpouseBtn">Spouses · 200k zł</strong>
+                <small data-text="modeSpouseSub">Joint declaration (art. 12 ust. 13)</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="utilitiesInput" class="label" data-text="utilitiesLabel">Utilities &amp; admin fees (PLN / mo)</label>
+              <small class="hint-inline" data-text="utilitiesHint">Czynsz adm., power, water, gas</small>
+            </div>
+            <div class="price-box">
+              <input id="utilitiesInput" type="text" inputmode="decimal" autocomplete="off" size="1" value="800" dir="ltr">
+              <span class="unit-tag" dir="ltr">PLN</span>
+            </div>
+            <div class="seg-2" role="group">
+              <button id="utilExclBtn" type="button" class="seg-btn" aria-pressed="true">
+                <strong data-text="utilExclBtn">Tenant pays / Excluded</strong>
+                <small data-text="utilExclSub">Per contract · only rent taxed</small>
+              </button>
+              <button id="utilInclBtn" type="button" class="seg-btn" aria-pressed="false">
+                <strong data-text="utilInclBtn">Lump-sum included</strong>
+                <small data-text="utilInclSub">Rent + utilities taxed</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label" data-text="leaseLabel">Lease type &amp; statutory kaucja cap</span>
+            <div class="seg-2" role="group">
+              <button id="leaseStdBtn" type="button" class="seg-btn" aria-pressed="true">
+                <strong data-text="leaseStdBtn">Standard lease (12×)</strong>
+                <small data-text="leaseStdSub">Art. 6 u.o.p.l. cap</small>
+              </button>
+              <button id="leaseOccBtn" type="button" class="seg-btn" aria-pressed="false">
+                <strong data-text="leaseOccBtn">Occasional (6×)</strong>
+                <small data-text="leaseOccSub">Art. 19a · 14-day US notice</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="kaucjaInput" class="label" data-text="kaucjaLabel">Proposed deposit (kaucja)</label>
+              <small id="kaucjaMaxHint" class="hint-inline num">Max statutory cap: 42,000 zł (12× rent)</small>
+            </div>
+            <div class="price-box">
+              <input id="kaucjaInput" type="text" inputmode="decimal" autocomplete="off" size="1" value="7000" dir="ltr">
+              <span class="unit-tag" dir="ltr">PLN</span>
+            </div>
+          </div>
+
+          <details id="advancedBox" class="adv-details">
+            <summary data-text="advancedSummary">Year, Prior Revenue &amp; Schedule (Optional)</summary>
+            <div class="adv-body">
+              <div class="grid-2-inputs">
+                <label class="field">
+                  <span class="label" data-text="monthsLabel">Rented months in year</span>
+                  <input id="monthsInput" type="number" inputmode="numeric" min="1" max="12" step="1" size="1" value="12" dir="ltr">
+                </label>
+                <label class="field">
+                  <span class="label" data-text="taxYearLabel">Tax year (PIT-28)</span>
+                  <select id="taxYearSelect" aria-label="Tax year">
+                    <option value="2026" selected>2026</option>
+                    <option value="2025">2025</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="field-head">
+                  <label for="priorYtdInput" class="label" data-text="priorYtdLabel">Prior YTD private rental revenue (PLN)</label>
+                  <small class="hint-inline" data-text="priorYtdHint">From other flats in the same year sharing the 100k/200k cap</small>
+                </div>
+                <div class="price-box">
+                  <input id="priorYtdInput" type="text" inputmode="decimal" autocomplete="off" size="1" value="0" dir="ltr">
+                  <span class="unit-tag" dir="ltr">PLN</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="label" data-text="payFreqLabel">Tax payment schedule</span>
+                <div class="seg-2" role="group">
+                  <button id="freqMonthlyBtn" type="button" class="seg-btn compact" aria-pressed="true" data-text="freqMonthlyBtn">Monthly (by 20th)</button>
+                  <button id="freqQuarterlyBtn" type="button" class="seg-btn compact" aria-pressed="false" data-text="freqQuarterlyBtn">Quarterly (by 20th)</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="calc-footer-actions">
+            <button id="loadSampleBtn" type="button" class="btn-ghost" data-text="loadSampleBtn">Sample 9k (&gt;100k)</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelBreakdown" class="panel" aria-labelledby="tabBreakdown">
+        <div class="print-only-header">
+          <h1 data-text="printHeaderTitle">Poland Private Rental Ryczałt &amp; Kaucja Worksheet</h1>
+          <p id="printHeaderMeta"></p>
+        </div>
+
+        <div class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span class="label" data-text="heroLabel">Annual Ryczałt Tax (PIT-28)</span>
+            <span id="statusBadge" class="status-pill">8.5% only</span>
+          </div>
+          <div class="hero-metric">
+            <output id="heroTotal" dir="ltr">0,00 zł</output>
+            <span id="heroEffRate" class="hero-pct num" dir="ltr">Effective 8.50%</span>
+          </div>
+          <p id="heroSub" class="hero-sub num"></p>
+
+          <div class="summary-tiles">
+            <div class="tile">
+              <span data-text="tileTax85">8.5% Tax</span>
+              <strong id="tileTax85Val" class="num" dir="ltr">0,00 zł</strong>
+            </div>
+            <div class="tile">
+              <span data-text="tileTax125">12.5% Excess</span>
+              <strong id="tileTax125Val" class="num" dir="ltr">0,00 zł</strong>
+            </div>
+            <div class="tile" id="tileKaucjaCard">
+              <span data-text="tileKaucja">Kaucja Cap</span>
+              <strong id="tileKaucjaVal" class="num" dir="ltr">OK</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card breakdown-card">
+          <h2 class="card-title" data-text="bdTitle">Ryczałt Breakdown &amp; Deposit Check</h2>
+          <div class="table-wrap">
+            <table class="bd-table">
+              <thead>
+                <tr>
+                  <th data-text="bdColItem">Component</th>
+                  <th class="num" data-text="bdColBase">Taxable base</th>
+                  <th class="num" data-text="bdColRate">Rate</th>
+                  <th class="num" data-text="bdColTax">Tax / Value</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody" class="num"></tbody>
+              <tfoot class="num">
+                <tr class="total-row">
+                  <th data-text="rowTotalTax">Total Annual Ryczałt (full PLN, art. 63)</th>
+                  <td id="footBase" dir="ltr">0,00 zł</td>
+                  <td id="footRate" dir="ltr">8.50%</td>
+                  <td id="footTax" dir="ltr">0,00 zł</td>
+                </tr>
+                <tr class="grand-row">
+                  <th colspan="3" data-text="rowNetRent">Net Rental Income After Tax</th>
+                  <td id="footNet" dir="ltr">0,00 zł</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div id="kaucjaBox" class="kaucja-box">
+            <div class="kaucja-head">
+              <span class="compare-title" data-text="kaucjaBoxTitle">Statutory Kaucja Deposit Check (0% Tax)</span>
+              <span id="kaucjaStatusPill" class="status-pill is-exempt">Compliant · 0% tax</span>
+            </div>
+            <div class="kaucja-grid num">
+              <div>
+                <small id="kaucjaProposedLabel">Proposed (2×)</small>
+                <strong id="kaucjaProposedVal" dir="ltr">7 000,00 zł</strong>
+              </div>
+              <div>
+                <small id="kaucjaCapLabel">Legal max (12×)</small>
+                <strong id="kaucjaCapVal" dir="ltr">42 000,00 zł</strong>
+              </div>
+            </div>
+            <p class="field-note" data-text="kaucjaReturnNote">Refundable kaucja is not taxable revenue. Must be returned within 1 month after move-out.</p>
+          </div>
+
+          <div class="compare-box">
+            <span class="compare-title" data-text="compareTitle">Individual (100k) vs Spouses Declaration (200k)</span>
+            <div class="compare-grid num">
+              <div>
+                <small data-text="compareInd">Individual 100k</small>
+                <strong id="cmpIndVal" dir="ltr">0,00 zł</strong>
+              </div>
+              <div>
+                <small data-text="compareSpouse">Spouses 200k</small>
+                <strong id="cmpSpouseVal" dir="ltr">0,00 zł</strong>
+              </div>
+              <div class="cmp-save">
+                <small data-text="compareSave">Spouses tax saving</small>
+                <strong id="cmpSaveVal" dir="ltr">0,00 zł</strong>
+              </div>
+            </div>
+          </div>
+
+          <details id="scheduleDetails" class="sched-details">
+            <summary id="scheduleSummary" data-text="scheduleSummary">Payment Schedule (12 periods · due 20th · PIT-28 by 30 Apr)</summary>
+            <div class="table-wrap">
+              <table class="bd-table sched-table">
+                <thead>
+                  <tr>
+                    <th data-text="schedColPeriod">Period</th>
+                    <th class="num" data-text="schedColRev">Revenue</th>
+                    <th class="num" data-text="schedColRate">Rate</th>
+                    <th class="num" data-text="schedColTax">Tax (PLN)</th>
+                    <th class="num" data-text="schedColDue">Due date</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleBody" class="num"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-primary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span data-text="copySummary">Copy</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9V2h12v7"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              <span data-text="printPdf">Print / A4</span>
+            </button>
+          </div>
+
+          <p id="disclaimerMain" class="disclaimer" data-text="disclaimerMain"></p>
+        </div>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Legal Basis</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <div class="dialog-share-row">
+      <button id="shareBtn" type="button" class="btn-primary dialog-share-btn" data-role="share">
+        <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/>
+          <circle cx="6" cy="12" r="3"/>
+          <circle cx="18" cy="19" r="3"/>
+          <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
+        </svg>
+        <span data-text="shareBtn">Share calculation</span>
+      </button>
+    </div>
+
+    <section class="help-section">
+      <h3 data-text="guideTitle">Poland Private Rental Legal Basis (2025–2026)</h3>
+      <p data-text-html="guideSec1"></p>
+      <p data-text-html="guideSec2"></p>
+      <p data-text-html="guideSec3"></p>
+      <p class="disclaimer" data-text="disclaimerMain"></p>
+    </section>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pl-najem-ryczalt&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pl-najem-ryczalt&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
 Copyright (c) 2026 TaiOne
@@ -139,16 +1294,121 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// (A) Region-locked PL tool (Beta): full UI in Polish (pl) and English (en); other primary languages fall back to en.
 const messages = {
   "en": {
     "name": "English",
+    "appTitle": "PL Rental Ryczałt 8.5%",
+    "regionBadge": "PL · Poland",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Legal Basis",
+    "close": "Close",
+    "lawExpiryWarn": "Notice: Law reference period (2025–2026) has passed review date — verify rates against latest official MF/KAS announcements.",
+    "tabCalc": "Inputs",
+    "tabBreakdown": "Tax & Kaucja",
+    "rentLabel": "Monthly rent (czynsz najmu)",
+    "rentHint": "Landlord's rental income excluding refundable kaucja",
+    "preset2k5": "2.5k",
+    "preset3k5": "3.5k",
+    "preset5k": "5k",
+    "preset9k": "9k",
+    "preset18k": "18k",
+    "thresholdLabel": "Taxpayer & 8.5% annual cap",
+    "modeIndBtn": "Individual · 100k zł",
+    "modeIndSub": "8.5% ≤ 100k, 12.5% above",
+    "modeSpouseBtn": "Spouses · 200k zł",
+    "modeSpouseSub": "Joint declaration (art. 12 ust. 13)",
+    "utilitiesLabel": "Utilities & admin fees (PLN / mo)",
+    "utilitiesHint": "Czynsz adm., power, water, gas",
+    "utilExclBtn": "Tenant pays / Excluded",
+    "utilExclSub": "Per contract · only rent taxed",
+    "utilInclBtn": "Lump-sum included",
+    "utilInclSub": "Rent + utilities taxed",
+    "leaseLabel": "Lease type & statutory kaucja cap",
+    "leaseStdBtn": "Standard lease (12×)",
+    "leaseStdSub": "Art. 6 u.o.p.l. cap",
+    "leaseOccBtn": "Occasional (6×)",
+    "leaseOccSub": "Art. 19a · 14-day US notice",
+    "kaucjaLabel": "Proposed deposit (kaucja)",
+    "kaucjaMaxHint": "Max statutory cap: {max} ({mult}× rent)",
+    "advancedSummary": "Year, Prior Revenue & Schedule (Optional)",
+    "monthsLabel": "Rented months in year",
+    "taxYearLabel": "Tax year (PIT-28)",
+    "priorYtdLabel": "Prior YTD private rental revenue (PLN)",
+    "priorYtdHint": "From other flats in the same year sharing the 100k/200k cap",
+    "payFreqLabel": "Tax payment schedule",
+    "freqMonthlyBtn": "Monthly (by 20th)",
+    "freqQuarterlyBtn": "Quarterly (by 20th)",
+    "loadSampleBtn": "Sample 9k (>100k)",
+    "resetBtn": "Reset",
+    "heroLabel": "Annual Ryczałt Tax (PIT-28)",
+    "status85": "8.5% only · {left} left in cap",
+    "statusSplit": "8.5% + 12.5% from M{month}",
+    "statusAll125": "12.5% excess bracket",
+    "heroEffRate": "Effective {pct}%",
+    "heroSub": "Net after tax: {net} · Monthly avg: {monthly} (paid in full PLN by 20th)",
+    "tileTax85": "8.5% Tax",
+    "tileTax125": "12.5% Excess",
+    "tileKaucja": "Kaucja Cap",
+    "kaucjaOkShort": "OK · ≤ {max}",
+    "kaucjaOverShort": "Over +{over}",
+    "bdTitle": "Ryczałt Breakdown & Deposit Check",
+    "bdColItem": "Component",
+    "bdColBase": "Taxable base",
+    "bdColRate": "Rate",
+    "bdColTax": "Tax / Value",
+    "rowBase85": "Revenue up to {limit} threshold",
+    "rowBase125": "Excess revenue above {limit}",
+    "rowUtilExcl": "Re-billed utilities (non-taxable)",
+    "rowTotalTax": "Total Annual Ryczałt (full PLN, art. 63)",
+    "rowNetRent": "Net Rental Income After Tax",
+    "kaucjaBoxTitle": "Statutory Kaucja Deposit Check (0% Tax)",
+    "kaucjaBoxProposed": "Proposed ({mult})",
+    "kaucjaBoxCap": "Legal max ({capMult}×)",
+    "kaucjaBoxStatusOk": "Compliant · 0% tax",
+    "kaucjaBoxStatusOver": "Exceeds cap by {over}",
+    "kaucjaReturnNote": "Refundable kaucja is not taxable revenue. Must be returned within 1 month after move-out.",
+    "compareTitle": "Individual (100k) vs Spouses Declaration (200k)",
+    "compareInd": "Individual 100k",
+    "compareSpouse": "Spouses 200k",
+    "compareSave": "Spouses tax saving",
+    "scheduleSummary": "Payment Schedule ({count} periods · due 20th · PIT-28 by 30 Apr)",
+    "schedColPeriod": "Period",
+    "schedColRev": "Revenue",
+    "schedColRate": "Rate",
+    "schedColTax": "Tax (PLN)",
+    "schedColDue": "Due date",
+    "shareBtn": "Share calculation",
+    "copySummary": "Copy",
+    "printPdf": "Print / A4",
+    "undo": "Undo",
+    "toastReset": "Reset to default 3,500 zł/mo.",
+    "toastSample": "Loaded 9,000 zł/mo (>100k) sample.",
+    "toastRestored": "Previous inputs restored.",
+    "toastCopied": "Summary copied to clipboard.",
+    "toastShared": "Calculation shared.",
+    "toastShareCopied": "Summary & private link copied.",
+    "toastShareFailed": "Unable to copy. Please copy the URL manually.",
+    "toastPrint": "Print dialog opened (save as A4 PDF).",
+    "printHeaderTitle": "Poland Private Rental Ryczałt & Kaucja Worksheet",
+    "printHeaderMeta": "Year {year} · Rent: {rent}/mo × {months}m · {mode} · {lease}",
+    "disclaimerMain": "For calculation reference only — not formal legal or tax advice. Based on Polish 2025–2026 rules (Ryczałt Act art. 12 & Tenants Protection Act art. 6/19a; MF/KAS). Verify specific contracts with a tax advisor.",
+    "guideTitle": "Poland Private Rental Legal Basis (2025–2026)",
+    "guideSec1": "<strong>Mandatory Ryczałt 8.5% / 12.5% (Art. 12 ust. 1 pkt 4 lit. a):</strong> Private rental outside business activity is taxed solely on revenue (no cost deductions) at 8.5% up to 100,000 PLN/year, and 12.5% on excess. Spouses with joint property who file a joint-taxation statement enjoy a doubled 200,000 PLN limit (art. 12 ust. 13).",
+    "guideSec2": "<strong>Utilities & Tax Rounding:</strong> Utilities/admin fees paid by the tenant are excluded from taxable revenue only if the lease clearly obligates the tenant to bear them. Monthly tax payable by the 20th of the next month (Dec by Jan 20) is rounded to full PLN (art. 63 § 1 Ordynacja podatkowa); annual PIT-28 is due Feb 15 – Apr 30.",
+    "guideSec3": "<strong>Statutory Kaucja Cap & Tax Treatment:</strong> Security deposit (kaucja) may not exceed 12× monthly rent for standard leases (art. 6) or 6× monthly rent for occasional leases (najem okazjonalny, art. 19a, requires notarial deed & 14-day US notice). Refundable kaucja is tax-exempt and due back within 1 month of move-out.",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -158,703 +1418,898 @@ const messages = {
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
     "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
     "browserUpdates": "Your browser checks for updates when you open this page.",
     "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
     "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
-    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
     "moreApps": "More apps by TaiOne ↗",
     "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
-    "share": "Share",
-    "shareCopied": "Link copied.",
-    "shareFailed": "Unable to share or copy the link.",
-    "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online."
   },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "share": "分享",
-    "shareCopied": "已複製連結。",
-    "shareFailed": "無法分享或複製連結。",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "share": "分享",
-    "shareCopied": "已复制链接。",
-    "shareFailed": "无法分享或复制链接。",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
-    "share": "共有",
-    "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクを共有またはコピーできませんでした。",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "share": "공유",
-    "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
-    "share": "Compartir",
-    "shareCopied": "Enlace copiado.",
-    "shareFailed": "No se pudo compartir ni copiar el enlace.",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
-    "share": "Compartilhar",
-    "shareCopied": "Link copiado.",
-    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "moreApps": "Plus d’apps de TaiOne ↗",
-    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
-    "share": "Partager",
-    "shareCopied": "Lien copié.",
-    "shareFailed": "Impossible de partager ou de copier le lien.",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
-    "share": "Teilen",
-    "shareCopied": "Link kopiert.",
-    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
-    "share": "Condividi",
-    "shareCopied": "Link copiato.",
-    "shareFailed": "Impossibile condividere o copiare il link.",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
-    "share": "Поделиться",
-    "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "moreApps": "TaiOne’un diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
-    "share": "Paylaş",
-    "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗",
-    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
-    "share": "مشاركة",
-    "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
-    "share": "शेयर करें",
-    "shareCopied": "लिंक कॉपी किया गया।",
-    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
-    "share": "শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "moreApps": "Aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
-    "share": "Bagikan",
-    "shareCopied": "Tautan disalin.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
-    "share": "Chia sẻ",
-    "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
-    "share": "แชร์",
-    "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  "pl": {
+    "name": "Polski",
+    "appTitle": "Ryczałt z Najmu 8,5%",
+    "regionBadge": "PL · Polska",
+    "language": "Język",
+    "auto": "Automatycznie",
+    "help": "Pomoc i podstawa prawna",
+    "close": "Zamknij",
+    "lawExpiryWarn": "Uwaga: Okres odniesienia przepisów (2025–2026) minął — sprawdź aktualne stawki w komunikatach MF/KAS.",
+    "tabCalc": "Parametry",
+    "tabBreakdown": "Podatek i kaucja",
+    "rentLabel": "Miesięczny czynsz najmu",
+    "rentHint": "Przychód wynajmującego bez zwrotnej kaucji",
+    "preset2k5": "2,5 tys.",
+    "preset3k5": "3,5 tys.",
+    "preset5k": "5 tys.",
+    "preset9k": "9 tys.",
+    "preset18k": "18 tys.",
+    "thresholdLabel": "Podatnik i limit progu 8,5%",
+    "modeIndBtn": "Jedna osoba · 100 tys.",
+    "modeIndSub": "8,5% ≤ 100 tys., 12,5% wyżej",
+    "modeSpouseBtn": "Małżonkowie · 200 tys.",
+    "modeSpouseSub": "Oświadczenie (art. 12 ust. 13)",
+    "utilitiesLabel": "Media i czynsz adm. (PLN / mc)",
+    "utilitiesHint": "Prąd, woda, gaz, wspólnota",
+    "utilExclBtn": "Płaci najemca (wyłączone)",
+    "utilExclSub": "Wg umowy · podatek tylko od czynszu",
+    "utilInclBtn": "Wliczone w ryczałt",
+    "utilInclSub": "Opodatkowany czynsz + media",
+    "leaseLabel": "Rodzaj najmu i ustawowy limit kaucji",
+    "leaseStdBtn": "Najem zwykły (12×)",
+    "leaseStdSub": "Limit z art. 6 u.o.p.l.",
+    "leaseOccBtn": "Okazjonalny (6×)",
+    "leaseOccSub": "Art. 19a · 14 dni na zgłoszenie US",
+    "kaucjaLabel": "Planowana kaucja",
+    "kaucjaMaxHint": "Ustawowy limit maks.: {max} ({mult}× czynsz)",
+    "advancedSummary": "Rok, wcześniejszy przychód i harmonogram (opcjonalnie)",
+    "monthsLabel": "Liczba miesięcy najmu",
+    "taxYearLabel": "Rok podatkowy (PIT-28)",
+    "priorYtdLabel": "Wcześniejszy przychód w roku (PLN)",
+    "priorYtdHint": "Z innych mieszkań w tym samym roku (wspólny limit 100/200 tys.)",
+    "payFreqLabel": "Częstotliwość wpłat ryczałtu",
+    "freqMonthlyBtn": "Miesięcznie (do 20.)",
+    "freqQuarterlyBtn": "Kwartalnie (do 20.)",
+    "loadSampleBtn": "Przykład 9 tys. (>100k)",
+    "resetBtn": "Resetuj",
+    "heroLabel": "Roczny ryczałt od najmu (PIT-28)",
+    "status85": "Tylko 8,5% · zostało {left} limitu",
+    "statusSplit": "8,5% + 12,5% od M{month}",
+    "statusAll125": "Próg 12,5% od nadwyżki",
+    "heroEffRate": "Efektywnie {pct}%",
+    "heroSub": "Na rękę po podatku: {net} · Śr./mc: {monthly} (w pełnych zł do 20.)",
+    "tileTax85": "Podatek 8,5%",
+    "tileTax125": "Nadwyżka 12,5%",
+    "tileKaucja": "Limit kaucji",
+    "kaucjaOkShort": "OK · ≤ {max}",
+    "kaucjaOverShort": "Przekroczenie +{over}",
+    "bdTitle": "Rozliczenie ryczałtu i weryfikacja kaucji",
+    "bdColItem": "Pozycja",
+    "bdColBase": "Podstawa",
+    "bdColRate": "Stawka",
+    "bdColTax": "Podatek / kwota",
+    "rowBase85": "Przychód w limicie {limit}",
+    "rowBase125": "Nadwyżka ponad {limit}",
+    "rowUtilExcl": "Refakturowane media (bez podatku)",
+    "rowTotalTax": "Roczny ryczałt razem (pełne zł, art. 63)",
+    "rowNetRent": "Przychód netto po podatku",
+    "kaucjaBoxTitle": "Kontrola kaucji (0% ryczałtu)",
+    "kaucjaBoxProposed": "Planowana ({mult})",
+    "kaucjaBoxCap": "Limit prawny ({capMult}×)",
+    "kaucjaBoxStatusOk": "Zgodna z ustawą · 0% podatku",
+    "kaucjaBoxStatusOver": "Przekracza limit o {over}",
+    "kaucjaReturnNote": "Zwrotna kaucja nie jest przychodem. Zwrot w terminie 1 miesiąca od opróżnienia lokalu.",
+    "compareTitle": "Porównanie: 1 osoba (100 tys.) vs Małżonkowie (200 tys.)",
+    "compareInd": "Limit 100 tys.",
+    "compareSpouse": "Małżonkowie 200 tys.",
+    "compareSave": "Oszczędność małżonków",
+    "scheduleSummary": "Harmonogram wpłat ({count} rat · do 20. · PIT-28 do 30.04)",
+    "schedColPeriod": "Okres",
+    "schedColRev": "Przychód",
+    "schedColRate": "Stawka",
+    "schedColTax": "Podatek (zł)",
+    "schedColDue": "Termin",
+    "shareBtn": "Udostępnij wyliczenie",
+    "copySummary": "Kopiuj",
+    "printPdf": "Drukuj / A4",
+    "undo": "Cofnij",
+    "toastReset": "Przywrócono domyślne 3 500 zł/mc.",
+    "toastSample": "Wczytano przykład 9 000 zł/mc (>100 tys.).",
+    "toastRestored": "Przywrócono poprzednie dane.",
+    "toastCopied": "Podsumowanie skopiowane do schowka.",
+    "toastShared": "Udostępniono wyliczenie.",
+    "toastShareCopied": "Skopiowano podsumowanie i prywatny link.",
+    "toastShareFailed": "Nie udało się skopiować. Skopiuj adres ręcznie.",
+    "toastPrint": "Otwarto okno druku (zapisz jako PDF A4).",
+    "printHeaderTitle": "Zestawienie ryczałtu z najmu prywatnego i kaucji (PL)",
+    "printHeaderMeta": "Rok {year} · Czynsz: {rent}/mc × {months} mc · {mode} · {lease}",
+    "disclaimerMain": "Wyłącznie do celów poglądowych — nie stanowi oficjalnej porady prawnej ani podatkowej. Oparto na przepisach PL 2025–2026 (ustawa o ryczałcie art. 12 oraz u.o.p.l. art. 6/19a; MF/KAS). Zweryfikuj umowę z doradcą.",
+    "guideTitle": "Podstawa prawna najmu prywatnego w Polsce (2025–2026)",
+    "guideSec1": "<strong>Obowiązkowy ryczałt 8,5% / 12,5% (art. 12 ust. 1 pkt 4 lit. a):</strong> Najem prywatny poza działalnością gospodarczą podlega wyłącznie ryczałtowi od przychodu (bez odliczania kosztów): 8,5% do 100 000 zł rocznie i 12,5% od nadwyżki. Małżonkowie we wspólności majątkowej po złożeniu oświadczenia mają limit 200 000 zł (art. 12 ust. 13).",
+    "guideSec2": "<strong>Media i zaokrąglanie podatku:</strong> Opłaty niezależne (media, czynsz adm.) nie powiększają przychodu tylko wtedy, gdy umowa wprost zobowiązuje najemcę do ich ponoszenia. Podatek płatny do 20. dnia kolejnego miesiąca (za grudzień do 20 stycznia) zaokrągla się do pełnych złotych (art. 63 § 1 Ordynacji podatkowej); PIT-28 składa się od 15.02 do 30.04.",
+    "guideSec3": "<strong>Ustawowy limit kaucji i zwrot:</strong> Kaucja nie może przekraczać 12-krotności czynszu przy najmie zwykłym (art. 6) ani 6-krotności przy najmie okazjonalnym (art. 19a, wymaga aktu notarialnego i zgłoszenia do US w 14 dni). Zwrotna kaucja nie jest opodatkowana i podlega zwrotowi w 1 miesiąc od opuszczenia lokalu.",
+    "pastTitle": "Historia wersji",
+    "pastCurrent": "Bieżąca wersja",
+    "pastHint": "Otwórz wybraną wersję w nowej karcie z osobnymi ustawieniami lub pobierz jej plik HTML. Obecna aplikacja pozostanie bez zmian.",
+    "openPast": "Otwórz",
+    "savePast": "Pobierz",
+    "pastAll": "Pokaż wszystkie wersje",
+    "pastLoading": "Ładowanie…",
+    "pastEmpty": "Brak wcześniejszych wersji.",
+    "pastUnavailable": "Połącz się z internetem i otwórz historię ponownie.",
+    "installApple": "W Safari kliknij Udostępnij → Do ekranu początkowego → Dodaj.",
+    "installAndroid": "W Chrome otwórz menu ⋮ i wybierz Zainstaluj lub Dodaj do ekranu głównego.",
+    "download": "Pobierz plik HTML offline",
+    "browserUpdates": "Przeglądarka sprawdza aktualizacje przy otwarciu strony.",
+    "updates": "Aby zaktualizować zainstalowaną aplikację, wybierz „Sprawdź aktualizacje i zainstaluj”. Nowa wersja zadziała przy kolejnym uruchomieniu.",
+    "downloadHelp": "Zapisz bieżącą wersję jako plik HTML offline. Nie aktualizuje to zainstalowanej aplikacji.",
+    "fixedVersion": "Plik HTML nigdy sam się nie aktualizuje, nawet online. Pobierz ponownie nowszą wersję.",
+    "author": "TaiOne brzmi jak Tajwan. Jeśli te małe narzędzia ułatwiają Ci dzień, mamy nadzieję, że przybliżą Ci także Tajwan.",
+    "feedback": "Zgłoś problem / sugestię / pomysł",
+    "moreApps": "Więcej aplikacji TaiOne ↗",
+    "moreAppsAria": "Więcej aplikacji TaiOne (otwiera się w nowej karcie)",
+    "checkUpdate": "Sprawdź aktualizacje i zainstaluj",
+    "checking": "Sprawdzanie…",
+    "latest": "Masz najnowszą wersję.",
+    "updated": "Aktualizacja zapisana. Zostanie użyta przy kolejnym uruchomieniu.",
+    "updateFailed": "Aktualizacja nie powiodła się. Spróbuj ponownie online."
   }
 };
 
+function normalizeTag(tag) {
+  return String(tag || '').trim().replaceAll('_', '-').toLowerCase();
+}
+
 function matchLanguage(tag) {
-  if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  if (!tag) return null;
+  const subtags = normalizeTag(tag).split('-').filter(Boolean);
+  if (!subtags.length) return null;
+  const primary = subtags[0];
+  if (primary === 'pl') return 'pl';
+  if (primary === 'en') return 'en';
+  return null;
+}
+
+function detectLanguage(preferred, fallback) {
+  const first = Array.isArray(preferred) && preferred.length ? preferred[0] : fallback;
+  return matchLanguage(first) || 'en';
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { messages, matchLanguage, detectLanguage };
+}
+</script>
+<script>
+'use strict';
+
+// Poland private rental mandatory Ryczałt tax (art. 12 ust. 1 pkt 4 lit. a & ust. 13):
+// 8.5% up to PLN 100,000 annual revenue (PLN 200,000 for spouses filing joint declaration),
+// 12.5% on excess above the threshold, plus statutory kaucja deposit caps
+// (art. 6 ust. 1: 12x standard lease; art. 19a ust. 4: 6x najem okazjonalny).
+// All monetary calculations use integer grosze (1 PLN = 100 gr).
+
+const LAW_META = Object.freeze({
+  region: 'PL',
+  taxYear: '2025-2026',
+  effectiveFrom: '2023-07-01',
+  reviewDue: '2027-01-01',
+  authority: 'Ministerstwo Finansów & Krajowa Administracja Skarbowa (KAS)',
+  officialUrl: 'https://www.podatki.gov.pl/pit/osoba-nieprowadzaca-dzialalnosci-gospodarczej/ryczalt-od-najmu/'
+});
+
+const LIMIT_INDIVIDUAL_GROSZE = 10_000_000; // 100,000.00 PLN
+const LIMIT_SPOUSES_GROSZE = 20_000_000;    // 200,000.00 PLN
+const MAX_MONEY_GROSZE = 10_000_000_000;    // 100,000,000 PLN
+const DEFAULT_RENT_PLN = 3500;
+const DEFAULT_UTILITIES_PLN = 800;
+const DEFAULT_KAUCJA_PLN = 7000;
+const STANDARD_KAUCJA_MULT = 12;
+const OCCASIONAL_KAUCJA_MULT = 6;
+
+function toUtcDayStamp(dateInput) {
+  if (dateInput instanceof Date) {
+    if (Number.isNaN(dateInput.getTime())) return null;
+    return Date.UTC(dateInput.getUTCFullYear(), dateInput.getUTCMonth(), dateInput.getUTCDate());
   }
-  if (Object.hasOwn(messages, base)) return base;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateInput || '').trim());
+  if (!m) return null;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
 }
 
-function detectLanguage(preferences, language) {
-  const primary = preferences?.[0] || language;
-  return matchLanguage(primary) || 'en';
+function isLawReviewDue(now = new Date()) {
+  const nowDay = toUtcDayStamp(now);
+  const dueDay = toUtcDayStamp(LAW_META.reviewDue);
+  if (nowDay === null || dueDay === null) return false;
+  return nowDay > dueDay;
 }
 
-if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+// Compute statutory Ryczałt payment deadline using Date.UTC() (immune to DST ±1h shifts).
+// Monthly: 20th of the following month (Dec -> Jan 20 of next year).
+// Quarterly: 20th of month after quarter end (Q4 -> Jan 20 of next year).
+function calcTaxDueDateIso(taxYear, month1to12, quarterly = false) {
+  const y = clampInt(taxYear, 2023, 2035, 2026);
+  const m = clampInt(month1to12, 1, 12, 1);
+  const endMonth = quarterly ? Math.ceil(m / 3) * 3 : m;
+  const dueMonthZero = endMonth; // 1-12 -> next month 0-indexed (12 wraps to Jan of y+1)
+  const utcMs = Date.UTC(y, dueMonthZero, 20);
+  const d = new Date(utcMs);
+  const yy = d.getUTCFullYear();
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
+// Statutory kaucja return date: 1 calendar month after move-out, clamped to month end via Date.UTC().
+function calcKaucjaReturnDateIso(moveOutIso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(moveOutIso || '').trim());
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mon = Number(m[2]) - 1;
+  const day = Number(m[3]);
+  const targetMon = mon + 1;
+  const lastDayNext = new Date(Date.UTC(y, targetMon + 1, 0)).getUTCDate();
+  const d = new Date(Date.UTC(y, targetMon, Math.min(day, lastDayNext)));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+
+function clampInt(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function parseMoneyToGrosze(raw, fallbackGrosze = 0) {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw)) return fallbackGrosze;
+    return clampInt(Math.round(raw * 100), 0, MAX_MONEY_GROSZE, fallbackGrosze);
+  }
+  let s = String(raw ?? '').replace(/[\s\u00A0]+/g, '').replace(/[^\d.,-]/g, '');
+  if (!s || s === '.' || s === ',' || s === '-') return 0;
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) {
+    s = s.replaceAll(',', '');
+  } else if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
+    s = s.replaceAll('.', '').replace(',', '.');
+  } else if (s.includes(',') && s.includes('.')) {
+    const lastComma = s.lastIndexOf(',');
+    const lastDot = s.lastIndexOf('.');
+    if (lastComma > lastDot) s = s.replaceAll('.', '').replace(',', '.');
+    else s = s.replaceAll(',', '');
+  } else if (s.includes(',')) {
+    const parts = s.split(',');
+    if (parts.length > 2) s = s.replaceAll(',', '');
+    else s = s.replace(',', '.');
+  } else if (s.split('.').length > 2) {
+    s = s.replaceAll('.', '');
+  }
+  const n = Number(s);
+  if (!Number.isFinite(n)) return fallbackGrosze;
+  return clampInt(Math.round(n * 100), 0, MAX_MONEY_GROSZE, fallbackGrosze);
+}
+
+function normalizeConfig(input = {}) {
+  const monthlyRentGrosze = Number.isInteger(input.monthlyRentGrosze)
+    ? clampInt(input.monthlyRentGrosze, 0, MAX_MONEY_GROSZE, DEFAULT_RENT_PLN * 100)
+    : parseMoneyToGrosze(input.monthlyRentPln ?? DEFAULT_RENT_PLN, DEFAULT_RENT_PLN * 100);
+
+  const monthlyUtilitiesGrosze = Number.isInteger(input.monthlyUtilitiesGrosze)
+    ? clampInt(input.monthlyUtilitiesGrosze, 0, MAX_MONEY_GROSZE, DEFAULT_UTILITIES_PLN * 100)
+    : parseMoneyToGrosze(input.monthlyUtilitiesPln ?? DEFAULT_UTILITIES_PLN, DEFAULT_UTILITIES_PLN * 100);
+
+  const utilitiesExcluded = input.utilitiesExcluded === undefined ? true : Boolean(input.utilitiesExcluded);
+  const spousesJoint = Boolean(input.spousesJoint);
+  const occasionalLease = Boolean(input.occasionalLease);
+
+  const kaucjaGrosze = Number.isInteger(input.kaucjaGrosze)
+    ? clampInt(input.kaucjaGrosze, 0, MAX_MONEY_GROSZE, DEFAULT_KAUCJA_PLN * 100)
+    : parseMoneyToGrosze(input.kaucjaPln ?? DEFAULT_KAUCJA_PLN, DEFAULT_KAUCJA_PLN * 100);
+
+  const months = clampInt(input.months, 1, 12, 12);
+  const taxYear = input.taxYear === 2025 || input.taxYear === '2025' ? 2025 : 2026;
+  const priorYtdGrosze = Number.isInteger(input.priorYtdGrosze)
+    ? clampInt(input.priorYtdGrosze, 0, MAX_MONEY_GROSZE, 0)
+    : parseMoneyToGrosze(input.priorYtdPln ?? 0, 0);
+  const quarterly = Boolean(input.quarterly);
+
+  return {
+    monthlyRentGrosze,
+    monthlyUtilitiesGrosze,
+    utilitiesExcluded,
+    spousesJoint,
+    occasionalLease,
+    kaucjaGrosze,
+    months,
+    taxYear,
+    priorYtdGrosze,
+    quarterly
+  };
+}
+
+// Polish tax rounding (art. 63 § 1 Ordynacja podatkowa): round to full PLN (50 gr rounds up).
+function roundToFullPlnGrosze(grosze) {
+  return Math.round(grosze / 100) * 100;
+}
+
+function calcTaxOnSegmentGrosze(priorYtdGrosze, segmentGrosze, thresholdGrosze) {
+  if (segmentGrosze <= 0) {
+    return { base85Grosze: 0, base125Grosze: 0, rawTax85Grosze: 0, rawTax125Grosze: 0, rawTotalGrosze: 0 };
+  }
+  const endYtd = priorYtdGrosze + segmentGrosze;
+  const usedBefore = Math.min(priorYtdGrosze, thresholdGrosze);
+  const usedAfter = Math.min(endYtd, thresholdGrosze);
+  const base85Grosze = Math.max(0, usedAfter - usedBefore);
+  const base125Grosze = segmentGrosze - base85Grosze; // zero-drift partition
+  const rawTax85Grosze = Math.round((base85Grosze * 85) / 1000);
+  const rawTax125Grosze = Math.round((base125Grosze * 125) / 1000);
+  const rawTotalGrosze = rawTax85Grosze + rawTax125Grosze;
+  return { base85Grosze, base125Grosze, rawTax85Grosze, rawTax125Grosze, rawTotalGrosze };
+}
+
+function evaluateRental(input = {}) {
+  const cfg = normalizeConfig(input);
+  const thresholdGrosze = cfg.spousesJoint ? LIMIT_SPOUSES_GROSZE : LIMIT_INDIVIDUAL_GROSZE;
+  const monthlyTaxableGrosze = cfg.monthlyRentGrosze + (cfg.utilitiesExcluded ? 0 : cfg.monthlyUtilitiesGrosze);
+  const annualTaxableGrosze = monthlyTaxableGrosze * cfg.months;
+  const annualExcludedUtilitiesGrosze = (cfg.utilitiesExcluded ? cfg.monthlyUtilitiesGrosze : 0) * cfg.months;
+  const totalYtdGrosze = cfg.priorYtdGrosze + annualTaxableGrosze;
+
+  const seg = calcTaxOnSegmentGrosze(cfg.priorYtdGrosze, annualTaxableGrosze, thresholdGrosze);
+  const annualTaxRoundedGrosze = roundToFullPlnGrosze(seg.rawTotalGrosze);
+  const netAnnualAfterTaxGrosze = annualTaxableGrosze - annualTaxRoundedGrosze;
+  const headroomGrosze = Math.max(0, thresholdGrosze - totalYtdGrosze);
+  const excessGrosze = Math.max(0, totalYtdGrosze - thresholdGrosze);
+  const effectiveRatePct = annualTaxableGrosze > 0
+    ? (annualTaxRoundedGrosze / annualTaxableGrosze) * 100
+    : 0;
+
+  // Build period schedule (monthly or quarterly) with cumulative Art. 63 rounding so
+  // sum(periodTaxGrosze) === annualTaxRoundedGrosze with zero drift.
+  const monthlyRows = [];
+  let runningYtd = cfg.priorYtdGrosze;
+  let paidTaxCumGrosze = 0;
+  let crossesThresholdMonth = null;
+
+  for (let m = 1; m <= cfg.months; m++) {
+    const startYtd = runningYtd;
+    runningYtd += monthlyTaxableGrosze;
+    const cumSeg = calcTaxOnSegmentGrosze(cfg.priorYtdGrosze, runningYtd - cfg.priorYtdGrosze, thresholdGrosze);
+    const cumRoundedGrosze = roundToFullPlnGrosze(cumSeg.rawTotalGrosze);
+    const periodTaxGrosze = cumRoundedGrosze - paidTaxCumGrosze;
+    paidTaxCumGrosze = cumRoundedGrosze;
+
+    const mSeg = calcTaxOnSegmentGrosze(startYtd, monthlyTaxableGrosze, thresholdGrosze);
+    let bracketTag = '8.5%';
+    if (mSeg.base125Grosze > 0 && mSeg.base85Grosze > 0) {
+      bracketTag = '8.5%→12.5%';
+      if (crossesThresholdMonth === null) crossesThresholdMonth = m;
+    } else if (mSeg.base125Grosze > 0) {
+      bracketTag = '12.5%';
+      if (crossesThresholdMonth === null) crossesThresholdMonth = m;
+    }
+
+    monthlyRows.push({
+      period: m,
+      label: `M${m}`,
+      revenueGrosze: monthlyTaxableGrosze,
+      cumYtdGrosze: runningYtd,
+      bracketTag,
+      taxGrosze: periodTaxGrosze,
+      netAfterTaxGrosze: monthlyTaxableGrosze - periodTaxGrosze,
+      dueDateIso: calcTaxDueDateIso(cfg.taxYear, m, false)
+    });
+  }
+
+  let scheduleRows = monthlyRows;
+  if (cfg.quarterly) {
+    const qRows = [];
+    let qPaidCum = 0;
+    for (let q = 1; q <= 4; q++) {
+      const startM = (q - 1) * 3 + 1;
+      const slice = monthlyRows.filter(r => r.period >= startM && r.period <= q * 3);
+      if (!slice.length) continue;
+      const last = slice[slice.length - 1];
+      const qRev = slice.reduce((acc, r) => acc + r.revenueGrosze, 0);
+      const qCumSeg = calcTaxOnSegmentGrosze(cfg.priorYtdGrosze, last.cumYtdGrosze - cfg.priorYtdGrosze, thresholdGrosze);
+      const qCumRounded = roundToFullPlnGrosze(qCumSeg.rawTotalGrosze);
+      const qTax = qCumRounded - qPaidCum;
+      qPaidCum = qCumRounded;
+      const has85 = slice.some(r => r.bracketTag.includes('8.5%'));
+      const has125 = slice.some(r => r.bracketTag.includes('12.5%'));
+      const bracketTag = has85 && has125 ? '8.5%→12.5%' : (has125 ? '12.5%' : '8.5%');
+      qRows.push({
+        period: q,
+        label: `Q${q}`,
+        revenueGrosze: qRev,
+        cumYtdGrosze: last.cumYtdGrosze,
+        bracketTag,
+        taxGrosze: qTax,
+        netAfterTaxGrosze: qRev - qTax,
+        dueDateIso: calcTaxDueDateIso(cfg.taxYear, q * 3, true)
+      });
+    }
+    scheduleRows = qRows;
+  }
+
+  // Kaucja statutory cap (art. 6 ust. 1 = 12x; art. 19a ust. 4 = 6x monthly rent)
+  const kaucjaMultCap = cfg.occasionalLease ? OCCASIONAL_KAUCJA_MULT : STANDARD_KAUCJA_MULT;
+  const maxKaucjaGrosze = cfg.monthlyRentGrosze * kaucjaMultCap;
+  const kaucjaExcessGrosze = Math.max(0, cfg.kaucjaGrosze - maxKaucjaGrosze);
+  const kaucjaWithinCap = cfg.kaucjaGrosze <= maxKaucjaGrosze;
+  const kaucjaMultiple = cfg.monthlyRentGrosze > 0 ? cfg.kaucjaGrosze / cfg.monthlyRentGrosze : 0;
+
+  return {
+    config: cfg,
+    thresholdGrosze,
+    monthlyTaxableGrosze,
+    annualTaxableGrosze,
+    annualExcludedUtilitiesGrosze,
+    totalYtdGrosze,
+    base85Grosze: seg.base85Grosze,
+    base125Grosze: seg.base125Grosze,
+    rawTax85Grosze: seg.rawTax85Grosze,
+    rawTax125Grosze: seg.rawTax125Grosze,
+    rawTotalTaxGrosze: seg.rawTotalGrosze,
+    annualTaxRoundedGrosze,
+    netAnnualAfterTaxGrosze,
+    headroomGrosze,
+    excessGrosze,
+    effectiveRatePct,
+    crossesThresholdMonth,
+    scheduleRows,
+    kaucja: {
+      kaucjaGrosze: cfg.kaucjaGrosze,
+      multCap: kaucjaMultCap,
+      maxKaucjaGrosze,
+      withinCap: kaucjaWithinCap,
+      excessGrosze: kaucjaExcessGrosze,
+      multipleOfRent: kaucjaMultiple
+    }
+  };
+}
+
+function encodeShareHash(cfg) {
+  const c = normalizeConfig(cfg);
+  const params = new URLSearchParams({
+    r: String(c.monthlyRentGrosze),
+    u: String(c.monthlyUtilitiesGrosze),
+    ux: c.utilitiesExcluded ? '1' : '0',
+    sp: c.spousesJoint ? '1' : '0',
+    ok: c.occasionalLease ? '1' : '0',
+    k: String(c.kaucjaGrosze),
+    m: String(c.months),
+    y: String(c.taxYear),
+    p: String(c.priorYtdGrosze),
+    q: c.quarterly ? '1' : '0'
+  });
+  return '#' + params.toString();
+}
+
+function decodeShareHash(hashStr) {
+  const raw = String(hashStr || '').replace(/^#/, '').trim();
+  if (!raw) return null;
+  const p = new URLSearchParams(raw);
+  if (!p.has('r')) return null;
+  const r = Number(p.get('r'));
+  if (!Number.isFinite(r) || r < 0) return null;
+  return normalizeConfig({
+    monthlyRentGrosze: r,
+    monthlyUtilitiesGrosze: p.has('u') ? Number(p.get('u')) : DEFAULT_UTILITIES_PLN * 100,
+    utilitiesExcluded: p.get('ux') !== '0',
+    spousesJoint: p.get('sp') === '1',
+    occasionalLease: p.get('ok') === '1',
+    kaucjaGrosze: p.has('k') ? Number(p.get('k')) : DEFAULT_KAUCJA_PLN * 100,
+    months: p.has('m') ? Number(p.get('m')) : 12,
+    taxYear: p.get('y') === '2025' ? 2025 : 2026,
+    priorYtdGrosze: p.has('p') ? Number(p.get('p')) : 0,
+    quarterly: p.get('q') === '1'
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    LAW_META,
+    LIMIT_INDIVIDUAL_GROSZE,
+    LIMIT_SPOUSES_GROSZE,
+    DEFAULT_RENT_PLN,
+    DEFAULT_UTILITIES_PLN,
+    DEFAULT_KAUCJA_PLN,
+    STANDARD_KAUCJA_MULT,
+    OCCASIONAL_KAUCJA_MULT,
+    toUtcDayStamp,
+    isLawReviewDue,
+    calcTaxDueDateIso,
+    calcKaucjaReturnDateIso,
+    parseMoneyToGrosze,
+    normalizeConfig,
+    roundToFullPlnGrosze,
+    calcTaxOnSegmentGrosze,
+    evaluateRental,
+    encodeShareHash,
+    decodeShareHash
+  };
+}
 </script>
 <script>
 'use strict';
 
 const el = id => document.getElementById(id);
-const storageKey = 'pl-najem-ryczalt.language';
+const langStorageKey = 'pl-najem-ryczalt.language';
+const stateStorageKey = 'pl-najem-ryczalt.state';
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
 let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
+let undoHandler = null;
+
+function hideToast() {
   clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
+  undoHandler = null;
+  if (!toast) return;
+  toast.classList.remove('show', 'has-action');
+  if (undoBtn) undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showToast(message, durationMs = 1900, onUndo = null) {
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  undoHandler = typeof onUndo === 'function' ? onUndo : null;
+  if (undoBtn) undoBtn.hidden = !undoHandler;
+  toast.classList.toggle('has-action', Boolean(undoHandler));
   if (typeof toast.showPopover === 'function') {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch {}
   }
   toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
-  }, durationMs);
+  toastTimer = setTimeout(hideToast, undoHandler ? 4200 : durationMs);
 }
+
+if (undoBtn) {
+  undoBtn.onclick = () => {
+    const fn = undoHandler;
+    hideToast();
+    if (fn) fn();
+  };
+}
+
+function setFormattedStrong(node, text) {
+  node.textContent = '';
+  const parts = String(text ?? '').split(/(<strong>[\s\S]*?<\/strong>)/g);
+  for (const part of parts) {
+    if (part.startsWith('<strong>') && part.endsWith('</strong>')) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(8, -9);
+      node.append(strong);
+    } else if (part) {
+      node.append(document.createTextNode(part));
+    }
+  }
+}
+
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
+try { choice ||= matchLanguage(localStorage.getItem(langStorageKey)); } catch {}
+if (el('version')) el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function loadInitialState() {
+  const fromHash = decodeShareHash(location.hash);
+  if (fromHash) return fromHash;
+  try {
+    const raw = localStorage.getItem(stateStorageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return normalizeConfig(parsed);
+    }
+  } catch {}
+  return normalizeConfig({});
+}
+
+let state = loadInitialState();
+
+function persistState() {
+  try {
+    localStorage.setItem(stateStorageKey, JSON.stringify(state));
+  } catch {}
+}
+
+function formatPln(grosze, lang = currentLang()) {
+  const val = grosze / 100;
+  const loc = lang === 'pl' ? 'pl-PL' : 'en-GB';
+  try {
+    return new Intl.NumberFormat(loc, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(val) + ' zł';
+  } catch {
+    return val.toFixed(2) + ' zł';
+  }
+}
+
+function formatPlnCompact(grosze, lang = currentLang()) {
+  const val = grosze / 100;
+  const hasDec = grosze % 100 !== 0;
+  const loc = lang === 'pl' ? 'pl-PL' : 'en-GB';
+  try {
+    return new Intl.NumberFormat(loc, {
+      minimumFractionDigits: hasDec ? 2 : 0,
+      maximumFractionDigits: 2
+    }).format(val) + ' zł';
+  } catch {
+    return (hasDec ? val.toFixed(2) : String(Math.round(val))) + ' zł';
+  }
+}
+
+function formatPct(pct, lang = currentLang()) {
+  const loc = lang === 'pl' ? 'pl-PL' : 'en-GB';
+  try {
+    return new Intl.NumberFormat(loc, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(pct);
+  } catch {
+    return pct.toFixed(2);
+  }
+}
+
+function formatInputMoney(grosze) {
+  return grosze % 100 === 0 ? String(Math.round(grosze / 100)) : (grosze / 100).toFixed(2);
+}
+
+function makeBreakdownRow(labelText, baseText, rateText, taxText) {
+  const tr = document.createElement('tr');
+  const th = document.createElement('th');
+  th.textContent = labelText;
+  const tdBase = document.createElement('td');
+  tdBase.className = 'num';
+  tdBase.dir = 'ltr';
+  tdBase.textContent = baseText;
+  const tdRate = document.createElement('td');
+  tdRate.className = 'num';
+  tdRate.dir = 'ltr';
+  tdRate.textContent = rateText;
+  const tdTax = document.createElement('td');
+  tdTax.className = 'num';
+  tdTax.dir = 'ltr';
+  tdTax.textContent = taxText;
+  tr.append(th, tdBase, tdRate, tdTax);
+  return tr;
+}
+
+function makeScheduleRow(row, lang) {
+  const tr = document.createElement('tr');
+  const th = document.createElement('th');
+  th.textContent = row.label;
+  const tdRev = document.createElement('td');
+  tdRev.className = 'num';
+  tdRev.dir = 'ltr';
+  tdRev.textContent = formatPlnCompact(row.revenueGrosze, lang);
+  const tdRate = document.createElement('td');
+  tdRate.className = 'num';
+  tdRate.dir = 'ltr';
+  tdRate.textContent = row.bracketTag;
+  const tdTax = document.createElement('td');
+  tdTax.className = 'num';
+  tdTax.dir = 'ltr';
+  tdTax.textContent = formatPlnCompact(row.taxGrosze, lang);
+  const tdDue = document.createElement('td');
+  tdDue.className = 'num';
+  tdDue.dir = 'ltr';
+  tdDue.textContent = row.dueDateIso;
+  tr.append(th, tdRev, tdRate, tdTax, tdDue);
+  return tr;
+}
+
+function render() {
+  const lang = currentLang();
+  const t = messages[lang];
+  const res = evaluateRental(state);
+  const c = res.config;
+
+  // Law expiry check (R130)
+  const expiryBanner = el('lawExpiryBanner');
+  if (expiryBanner) expiryBanner.hidden = !isLawReviewDue();
+
+  // Sync input controls without overwriting focused input
+  const rentInput = el('rentInput');
+  if (rentInput && document.activeElement !== rentInput) {
+    rentInput.value = formatInputMoney(c.monthlyRentGrosze);
+  }
+  for (const btn of document.querySelectorAll('.preset-btn')) {
+    const presetVal = Number(btn.dataset.preset) * 100;
+    btn.setAttribute('aria-pressed', String(c.monthlyRentGrosze === presetVal));
+  }
+
+  el('modeIndBtn').setAttribute('aria-pressed', String(!c.spousesJoint));
+  el('modeSpouseBtn').setAttribute('aria-pressed', String(c.spousesJoint));
+
+  const utilInput = el('utilitiesInput');
+  if (utilInput && document.activeElement !== utilInput) {
+    utilInput.value = formatInputMoney(c.monthlyUtilitiesGrosze);
+  }
+  el('utilExclBtn').setAttribute('aria-pressed', String(c.utilitiesExcluded));
+  el('utilInclBtn').setAttribute('aria-pressed', String(!c.utilitiesExcluded));
+
+  el('leaseStdBtn').setAttribute('aria-pressed', String(!c.occasionalLease));
+  el('leaseOccBtn').setAttribute('aria-pressed', String(c.occasionalLease));
+
+  const kaucjaInput = el('kaucjaInput');
+  if (kaucjaInput && document.activeElement !== kaucjaInput) {
+    kaucjaInput.value = formatInputMoney(c.kaucjaGrosze);
+  }
+  el('kaucjaMaxHint').textContent = t.kaucjaMaxHint
+    .replace('{max}', formatPlnCompact(res.kaucja.maxKaucjaGrosze, lang))
+    .replace('{mult}', String(res.kaucja.multCap));
+
+  const monthsInput = el('monthsInput');
+  if (monthsInput && document.activeElement !== monthsInput) monthsInput.value = String(c.months);
+  el('taxYearSelect').value = String(c.taxYear);
+  const priorInput = el('priorYtdInput');
+  if (priorInput && document.activeElement !== priorInput) {
+    priorInput.value = formatInputMoney(c.priorYtdGrosze);
+  }
+  el('freqMonthlyBtn').setAttribute('aria-pressed', String(!c.quarterly));
+  el('freqQuarterlyBtn').setAttribute('aria-pressed', String(c.quarterly));
+
+  // Status badge
+  let badgeText;
+  let badgeClass = 'is-exempt';
+  if (res.base125Grosze === 0) {
+    badgeText = t.status85.replace('{left}', formatPlnCompact(res.headroomGrosze, lang));
+    badgeClass = 'is-exempt';
+  } else if (res.base85Grosze > 0) {
+    badgeText = t.statusSplit.replace('{month}', String(res.crossesThresholdMonth ?? 1));
+    badgeClass = 'is-warn';
+  } else {
+    badgeText = t.statusAll125;
+    badgeClass = 'is-warn';
+  }
+
+  for (const pill of [el('statusBadge'), el('msStatusPill')]) {
+    pill.textContent = badgeText;
+    pill.classList.remove('is-exempt', 'is-warn', 'is-danger');
+    pill.classList.add(badgeClass);
+  }
+
+  // Hero & mobile summary
+  const taxFormatted = formatPln(res.annualTaxRoundedGrosze, lang);
+  const effPctStr = formatPct(res.effectiveRatePct, lang);
+  const avgMonthlyTax = c.months > 0 ? Math.round(res.annualTaxRoundedGrosze / c.months) : 0;
+
+  el('heroTotal').textContent = taxFormatted;
+  el('heroEffRate').textContent = t.heroEffRate.replace('{pct}', effPctStr);
+  el('heroSub').textContent = t.heroSub
+    .replace('{net}', formatPln(res.netAnnualAfterTaxGrosze, lang))
+    .replace('{monthly}', formatPlnCompact(avgMonthlyTax, lang));
+
+  el('msTotal').textContent = taxFormatted;
+  el('msEffRate').textContent = effPctStr + '%';
+  el('msTax85').textContent = formatPlnCompact(res.rawTax85Grosze, lang);
+  el('msTax125').textContent = formatPlnCompact(res.rawTax125Grosze, lang);
+  el('msKaucja').textContent = res.kaucja.withinCap
+    ? t.kaucjaOkShort.replace('{max}', formatPlnCompact(res.kaucja.maxKaucjaGrosze, lang))
+    : t.kaucjaOverShort.replace('{over}', formatPlnCompact(res.kaucja.excessGrosze, lang));
+
+  el('tileTax85Val').textContent = formatPln(res.rawTax85Grosze, lang);
+  el('tileTax125Val').textContent = formatPln(res.rawTax125Grosze, lang);
+  el('tileKaucjaVal').textContent = res.kaucja.withinCap
+    ? t.kaucjaOkShort.replace('{max}', formatPlnCompact(res.kaucja.maxKaucjaGrosze, lang))
+    : t.kaucjaOverShort.replace('{over}', formatPlnCompact(res.kaucja.excessGrosze, lang));
+  el('tileKaucjaCard').classList.toggle('is-danger', !res.kaucja.withinCap);
+
+  // Print header meta
+  const modeStr = c.spousesJoint ? t.modeSpouseBtn : t.modeIndBtn;
+  const leaseStr = c.occasionalLease ? t.leaseOccBtn : t.leaseStdBtn;
+  el('printHeaderMeta').textContent = t.printHeaderMeta
+    .replace('{year}', String(c.taxYear))
+    .replace('{rent}', formatPlnCompact(c.monthlyRentGrosze, lang))
+    .replace('{months}', String(c.months))
+    .replace('{mode}', modeStr)
+    .replace('{lease}', leaseStr);
+
+  // Breakdown table
+  const tbody = el('breakdownBody');
+  tbody.textContent = '';
+  const limitLabel = formatPlnCompact(res.thresholdGrosze, lang);
+  tbody.append(makeBreakdownRow(
+    t.rowBase85.replace('{limit}', limitLabel),
+    formatPln(res.base85Grosze, lang),
+    '8.5%',
+    formatPln(res.rawTax85Grosze, lang)
+  ));
+  if (res.base125Grosze > 0) {
+    tbody.append(makeBreakdownRow(
+      t.rowBase125.replace('{limit}', limitLabel),
+      formatPln(res.base125Grosze, lang),
+      '12.5%',
+      formatPln(res.rawTax125Grosze, lang)
+    ));
+  }
+  if (res.annualExcludedUtilitiesGrosze > 0) {
+    tbody.append(makeBreakdownRow(
+      t.rowUtilExcl,
+      formatPln(res.annualExcludedUtilitiesGrosze, lang),
+      '0%',
+      formatPln(0, lang)
+    ));
+  }
+
+  el('footBase').textContent = formatPln(res.annualTaxableGrosze, lang);
+  el('footRate').textContent = effPctStr + '%';
+  el('footTax').textContent = taxFormatted;
+  el('footNet').textContent = formatPln(res.netAnnualAfterTaxGrosze, lang);
+
+  // Kaucja statutory guard box
+  const multFormatted = c.monthlyRentGrosze > 0
+    ? `${Math.round(res.kaucja.multipleOfRent * 10) / 10}×`
+    : '—';
+  el('kaucjaProposedLabel').textContent = t.kaucjaBoxProposed.replace('{mult}', multFormatted);
+  el('kaucjaProposedVal').textContent = formatPln(res.kaucja.kaucjaGrosze, lang);
+  el('kaucjaCapLabel').textContent = t.kaucjaBoxCap.replace('{capMult}', String(res.kaucja.multCap));
+  el('kaucjaCapVal').textContent = formatPln(res.kaucja.maxKaucjaGrosze, lang);
+  const kPill = el('kaucjaStatusPill');
+  kPill.classList.remove('is-exempt', 'is-danger');
+  if (res.kaucja.withinCap) {
+    kPill.textContent = t.kaucjaBoxStatusOk;
+    kPill.classList.add('is-exempt');
+  } else {
+    kPill.textContent = t.kaucjaBoxStatusOver.replace('{over}', formatPlnCompact(res.kaucja.excessGrosze, lang));
+    kPill.classList.add('is-danger');
+  }
+  el('kaucjaBox').classList.toggle('is-danger', !res.kaucja.withinCap);
+
+  // 100k vs 200k Comparison box
+  const cmpInd = evaluateRental({ ...c, spousesJoint: false });
+  const cmpSp = evaluateRental({ ...c, spousesJoint: true });
+  el('cmpIndVal').textContent = formatPln(cmpInd.annualTaxRoundedGrosze, lang);
+  el('cmpSpouseVal').textContent = formatPln(cmpSp.annualTaxRoundedGrosze, lang);
+  el('cmpSaveVal').textContent = formatPln(Math.max(0, cmpInd.annualTaxRoundedGrosze - cmpSp.annualTaxRoundedGrosze), lang);
+
+  // Schedule table
+  el('scheduleSummary').textContent = t.scheduleSummary.replace('{count}', String(res.scheduleRows.length));
+  const schedBody = el('scheduleBody');
+  schedBody.textContent = '';
+  for (const row of res.scheduleRows) {
+    schedBody.append(makeScheduleRow(row, lang));
+  }
+}
 
 function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const id of ['language', 'help', 'close']) {
+    if (el(id)) el(id).setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key] !== undefined) node.textContent = t[key];
+  }
+  for (const node of document.querySelectorAll('[data-text-html]')) {
+    const key = node.dataset.textHtml;
+    if (t[key] !== undefined) setFormattedStrong(node, t[key]);
+  }
   const moreApps = el('moreApps');
   if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
   const fb = el('feedback');
@@ -863,70 +2318,245 @@ function translate() {
     const params = new URLSearchParams({ app: 'pl-najem-ryczalt', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  render();
 }
+
 language.onchange = () => {
   choice = matchLanguage(language.value);
   try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
+    if (choice) localStorage.setItem(langStorageKey, choice);
+    else localStorage.removeItem(langStorageKey);
   } catch {}
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+    history.replaceState(null, '', url);
   }
   translate();
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
 el('help').onclick = () => dialog.showModal();
-const shareBtn = el('share');
-if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
-  shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const title = document.title;
-    const summary = url ? `${title} — ${url}` : title;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share(url ? { title, text: title, url } : { title, text: title });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
-      } catch {}
-    }
-    try {
-      const area = document.createElement('textarea');
-      area.value = summary;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
+
+// Mobile 2-tab switching
+function setActiveTab(tab) {
+  const isCalc = tab === 'calc';
+  el('tabCalc').setAttribute('aria-selected', String(isCalc));
+  el('tabBreakdown').setAttribute('aria-selected', String(!isCalc));
+  el('panelCalc').classList.toggle('is-active', isCalc);
+  el('panelBreakdown').classList.toggle('is-active', !isCalc);
+}
+
+el('tabCalc').onclick = () => setActiveTab('calc');
+el('tabBreakdown').onclick = () => setActiveTab('breakdown');
+
+function updateState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  persistState();
+  render();
+}
+
+el('rentInput').oninput = e => {
+  const g = parseMoneyToGrosze(e.target.value, 0);
+  updateState({ monthlyRentGrosze: g });
+};
+el('rentInput').onblur = () => render();
+
+for (const btn of document.querySelectorAll('.preset-btn')) {
+  btn.onclick = () => {
+    const pln = Number(btn.dataset.preset);
+    el('rentInput').value = String(pln);
+    updateState({ monthlyRentGrosze: pln * 100 });
   };
 }
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+el('modeIndBtn').onclick = () => updateState({ spousesJoint: false });
+el('modeSpouseBtn').onclick = () => updateState({ spousesJoint: true });
+
+el('utilitiesInput').oninput = e => {
+  const g = parseMoneyToGrosze(e.target.value, 0);
+  updateState({ monthlyUtilitiesGrosze: g });
+};
+el('utilitiesInput').onblur = () => render();
+
+el('utilExclBtn').onclick = () => updateState({ utilitiesExcluded: true });
+el('utilInclBtn').onclick = () => updateState({ utilitiesExcluded: false });
+
+el('leaseStdBtn').onclick = () => updateState({ occasionalLease: false });
+el('leaseOccBtn').onclick = () => updateState({ occasionalLease: true });
+
+el('kaucjaInput').oninput = e => {
+  const g = parseMoneyToGrosze(e.target.value, 0);
+  updateState({ kaucjaGrosze: g });
+};
+el('kaucjaInput').onblur = () => render();
+
+el('monthsInput').oninput = e => {
+  const n = Number(e.target.value);
+  if (e.target.value.trim() !== '' && Number.isFinite(n)) updateState({ months: n });
+};
+el('monthsInput').onblur = () => render();
+
+el('taxYearSelect').onchange = e => updateState({ taxYear: Number(e.target.value) });
+
+el('priorYtdInput').oninput = e => {
+  const g = parseMoneyToGrosze(e.target.value, 0);
+  updateState({ priorYtdGrosze: g });
+};
+el('priorYtdInput').onblur = () => render();
+
+el('freqMonthlyBtn').onclick = () => updateState({ quarterly: false });
+el('freqQuarterlyBtn').onclick = () => updateState({ quarterly: true });
+
+function syncDirectInputsFromState() {
+  el('rentInput').value = formatInputMoney(state.monthlyRentGrosze);
+  el('utilitiesInput').value = formatInputMoney(state.monthlyUtilitiesGrosze);
+  el('kaucjaInput').value = formatInputMoney(state.kaucjaGrosze);
+  el('monthsInput').value = String(state.months);
+  el('priorYtdInput').value = formatInputMoney(state.priorYtdGrosze);
+}
+
+el('loadSampleBtn').onclick = () => {
+  const prev = { ...state };
+  const t = messages[currentLang()];
+  state = normalizeConfig({
+    monthlyRentPln: 9000,
+    monthlyUtilitiesPln: 950,
+    utilitiesExcluded: true,
+    spousesJoint: false,
+    occasionalLease: false,
+    kaucjaPln: 18000,
+    months: 12,
+    taxYear: 2026,
+    priorYtdPln: 0,
+    quarterly: false
+  });
+  syncDirectInputsFromState();
+  persistState();
+  render();
+  showToast(t.toastSample, 4200, () => {
+    state = prev;
+    syncDirectInputsFromState();
+    persistState();
+    render();
+    showToast(messages[currentLang()].toastRestored);
+  });
+};
+
+el('resetBtn').onclick = () => {
+  const prev = { ...state };
+  const t = messages[currentLang()];
+  state = normalizeConfig({});
+  syncDirectInputsFromState();
+  persistState();
+  render();
+  showToast(t.toastReset, 4200, () => {
+    state = prev;
+    syncDirectInputsFromState();
+    persistState();
+    render();
+    showToast(messages[currentLang()].toastRestored);
+  });
+};
+
+function buildPlainSummary() {
+  const lang = currentLang();
+  const t = messages[lang];
+  const res = evaluateRental(state);
+  const c = res.config;
+  const modeStr = c.spousesJoint ? t.modeSpouseBtn : t.modeIndBtn;
+  const leaseStr = c.occasionalLease ? t.leaseOccBtn : t.leaseStdBtn;
+  const kaucjaStatus = res.kaucja.withinCap
+    ? t.kaucjaBoxStatusOk
+    : t.kaucjaBoxStatusOver.replace('{over}', formatPlnCompact(res.kaucja.excessGrosze, lang));
+  return [
+    `${t.appTitle} (${t.regionBadge})`,
+    `${t.rentLabel}: ${formatPln(c.monthlyRentGrosze, lang)} × ${c.months} | ${modeStr} | ${leaseStr}`,
+    `- ${t.tileTax85}: ${formatPln(res.rawTax85Grosze, lang)}`,
+    `- ${t.tileTax125}: ${formatPln(res.rawTax125Grosze, lang)}`,
+    `${t.rowTotalTax}: ${formatPln(res.annualTaxRoundedGrosze, lang)} (${formatPct(res.effectiveRatePct, lang)}%)`,
+    `${t.kaucjaLabel}: ${formatPln(res.kaucja.kaucjaGrosze, lang)} / ${formatPln(res.kaucja.maxKaucjaGrosze, lang)} (${kaucjaStatus})`
+  ].join('\n');
+}
+
+async function copyTextSafe(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+el('copyBtn').onclick = async () => {
+  const t = messages[currentLang()];
+  const ok = await copyTextSafe(buildPlainSummary());
+  showToast(ok ? t.toastCopied : t.toastShareFailed);
+};
+
+let printOpenGuard = false;
+let wasScheduleOpen = false;
+function preparePrintSchedule() {
+  const sd = el('scheduleDetails');
+  if (!sd || printOpenGuard) return;
+  wasScheduleOpen = sd.open;
+  printOpenGuard = true;
+  sd.open = true;
+}
+function restorePrintSchedule() {
+  const sd = el('scheduleDetails');
+  if (sd && printOpenGuard) sd.open = wasScheduleOpen;
+  printOpenGuard = false;
+}
+window.addEventListener('beforeprint', preparePrintSchedule);
+window.addEventListener('afterprint', restorePrintSchedule);
+
+el('printBtn').onclick = () => {
+  const t = messages[currentLang()];
+  preparePrintSchedule();
+  showToast(t.toastPrint, 2200);
+  if (typeof window.print === 'function') window.print();
+  if (!('onbeforeprint' in window)) restorePrintSchedule();
+};
+
+el('shareBtn').onclick = async () => {
+  const t = messages[currentLang()];
+  const hash = encodeShareHash(state);
+  const baseUrl = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+  const shareUrl = baseUrl ? baseUrl + hash : '';
+  const summary = buildPlainSummary();
+  const textWithUrl = shareUrl ? `${summary}\n${shareUrl}` : summary;
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share(shareUrl ? { title: t.appTitle, text: summary, url: shareUrl } : { title: t.appTitle, text: summary });
+      showToast(t.toastShared);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyTextSafe(textWithUrl);
+  showToast(ok ? t.toastShareCopied : t.toastShareFailed);
+};
+
+translate();
 </script>
 </body>
 </html>

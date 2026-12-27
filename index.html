@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="PL">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="pl-najem-ryczalt — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Poland private rental mandatory Ryczałt tax calculator (8.5% up to PLN 100k / PLN 200k spouses, 12.5% above) and statutory kaucja deposit cap checker (12x standard / 6x occasional) offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="pl-najem-ryczalt">
-  <meta property="og:description" content="pl-najem-ryczalt — a simple offline counter for phones, tablets and desktops.">
-  <title>pl-najem-ryczalt</title>
+  <meta property="og:title" content="PL Rental Ryczałt 8.5%">
+  <meta property="og:description" content="Calculate Poland private rental Ryczałt 8.5% / 12.5% tax (100k / 200k spouse cap), Art. 63 full-PLN rounding, and statutory kaucja deposit limit offline.">
+  <title>PL Rental Ryczałt 8.5%</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,28 +26,347 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">pl-najem-ryczalt</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">PL Rental Ryczałt 8.5%</strong>
+          <span class="region-badge" data-text="regionBadge" dir="ltr">PL · Poland</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Legal Basis" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <aside id="lawExpiryBanner" class="law-banner" role="status" hidden>
+      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3L2 20h20L12 3z"/>
+        <path d="M12 9v5"/>
+        <circle cx="12" cy="17.2" r=".8" fill="currentColor"/>
+      </svg>
+      <span data-text="lawExpiryWarn">Notice: Law reference period (2025–2026) has passed review date — verify rates against latest official MF/KAS announcements.</span>
+    </aside>
+
+    <section id="mobileSummaryBar" class="mobile-summary" aria-live="polite">
+      <div class="ms-top">
+        <span class="ms-label" data-text="heroLabel">Annual Ryczałt Tax (PIT-28)</span>
+        <span id="msStatusPill" class="status-pill">8.5% only</span>
+      </div>
+      <div class="ms-mid">
+        <strong id="msTotal" class="num" dir="ltr">0,00 zł</strong>
+        <span id="msEffRate" class="ms-pct num" dir="ltr">8.50%</span>
+      </div>
+      <div class="ms-sub num" dir="ltr">
+        <span><span data-text="tileTax85">8.5% Tax</span>: <strong id="msTax85">0 zł</strong></span>
+        <span><span data-text="tileTax125">12.5% Excess</span>: <strong id="msTax125">0 zł</strong></span>
+        <span><span data-text="tileKaucja">Kaucja Cap</span>: <strong id="msKaucja">OK</strong></span>
+      </div>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Inputs</button>
+      <button id="tabBreakdown" type="button" role="tab" aria-selected="false" aria-controls="panelBreakdown" data-text="tabBreakdown">Tax &amp; Kaucja</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCalc" class="panel is-active" aria-labelledby="tabCalc">
+        <div class="card controls-card">
+          <div class="field">
+            <div class="field-head">
+              <label for="rentInput" class="label" data-text="rentLabel">Monthly rent (czynsz najmu)</label>
+              <small class="hint-inline" data-text="rentHint">Landlord's rental income excluding refundable kaucja</small>
+            </div>
+            <div class="price-box">
+              <input id="rentInput" type="text" inputmode="decimal" autocomplete="off" size="1" value="3500" dir="ltr">
+              <span class="unit-tag" dir="ltr">PLN</span>
+            </div>
+            <div class="preset-row" role="group" aria-label="Preset rents">
+              <button type="button" class="preset-btn num" data-preset="2500" data-text="preset2k5">2.5k</button>
+              <button type="button" class="preset-btn num" data-preset="3500" data-text="preset3k5">3.5k</button>
+              <button type="button" class="preset-btn num" data-preset="5000" data-text="preset5k">5k</button>
+              <button type="button" class="preset-btn num" data-preset="9000" data-text="preset9k">9k</button>
+              <button type="button" class="preset-btn num" data-preset="18000" data-text="preset18k">18k</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label" data-text="thresholdLabel">Taxpayer &amp; 8.5% annual cap</span>
+            <div class="seg-2" role="group">
+              <button id="modeIndBtn" type="button" class="seg-btn" aria-pressed="true">
+                <strong data-text="modeIndBtn">Individual · 100k zł</strong>
+                <small data-text="modeIndSub">8.5% ≤ 100k, 12.5% above</small>
+              </button>
+              <button id="modeSpouseBtn" type="button" class="seg-btn" aria-pressed="false">
+                <strong data-text="modeSpouseBtn">Spouses · 200k zł</strong>
+                <small data-text="modeSpouseSub">Joint declaration (art. 12 ust. 13)</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="utilitiesInput" class="label" data-text="utilitiesLabel">Utilities &amp; admin fees (PLN / mo)</label>
+              <small class="hint-inline" data-text="utilitiesHint">Czynsz adm., power, water, gas</small>
+            </div>
+            <div class="price-box">
+              <input id="utilitiesInput" type="text" inputmode="decimal" autocomplete="off" size="1" value="800" dir="ltr">
+              <span class="unit-tag" dir="ltr">PLN</span>
+            </div>
+            <div class="seg-2" role="group">
+              <button id="utilExclBtn" type="button" class="seg-btn" aria-pressed="true">
+                <strong data-text="utilExclBtn">Tenant pays / Excluded</strong>
+                <small data-text="utilExclSub">Per contract · only rent taxed</small>
+              </button>
+              <button id="utilInclBtn" type="button" class="seg-btn" aria-pressed="false">
+                <strong data-text="utilInclBtn">Lump-sum included</strong>
+                <small data-text="utilInclSub">Rent + utilities taxed</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label" data-text="leaseLabel">Lease type &amp; statutory kaucja cap</span>
+            <div class="seg-2" role="group">
+              <button id="leaseStdBtn" type="button" class="seg-btn" aria-pressed="true">
+                <strong data-text="leaseStdBtn">Standard lease (12×)</strong>
+                <small data-text="leaseStdSub">Art. 6 u.o.p.l. cap</small>
+              </button>
+              <button id="leaseOccBtn" type="button" class="seg-btn" aria-pressed="false">
+                <strong data-text="leaseOccBtn">Occasional (6×)</strong>
+                <small data-text="leaseOccSub">Art. 19a · 14-day US notice</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="kaucjaInput" class="label" data-text="kaucjaLabel">Proposed deposit (kaucja)</label>
+              <small id="kaucjaMaxHint" class="hint-inline num">Max statutory cap: 42,000 zł (12× rent)</small>
+            </div>
+            <div class="price-box">
+              <input id="kaucjaInput" type="text" inputmode="decimal" autocomplete="off" size="1" value="7000" dir="ltr">
+              <span class="unit-tag" dir="ltr">PLN</span>
+            </div>
+          </div>
+
+          <details id="advancedBox" class="adv-details">
+            <summary data-text="advancedSummary">Year, Prior Revenue &amp; Schedule (Optional)</summary>
+            <div class="adv-body">
+              <div class="grid-2-inputs">
+                <label class="field">
+                  <span class="label" data-text="monthsLabel">Rented months in year</span>
+                  <input id="monthsInput" type="number" inputmode="numeric" min="1" max="12" step="1" size="1" value="12" dir="ltr">
+                </label>
+                <label class="field">
+                  <span class="label" data-text="taxYearLabel">Tax year (PIT-28)</span>
+                  <select id="taxYearSelect" aria-label="Tax year">
+                    <option value="2026" selected>2026</option>
+                    <option value="2025">2025</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="field-head">
+                  <label for="priorYtdInput" class="label" data-text="priorYtdLabel">Prior YTD private rental revenue (PLN)</label>
+                  <small class="hint-inline" data-text="priorYtdHint">From other flats in the same year sharing the 100k/200k cap</small>
+                </div>
+                <div class="price-box">
+                  <input id="priorYtdInput" type="text" inputmode="decimal" autocomplete="off" size="1" value="0" dir="ltr">
+                  <span class="unit-tag" dir="ltr">PLN</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="label" data-text="payFreqLabel">Tax payment schedule</span>
+                <div class="seg-2" role="group">
+                  <button id="freqMonthlyBtn" type="button" class="seg-btn compact" aria-pressed="true" data-text="freqMonthlyBtn">Monthly (by 20th)</button>
+                  <button id="freqQuarterlyBtn" type="button" class="seg-btn compact" aria-pressed="false" data-text="freqQuarterlyBtn">Quarterly (by 20th)</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="calc-footer-actions">
+            <button id="loadSampleBtn" type="button" class="btn-ghost" data-text="loadSampleBtn">Sample 9k (&gt;100k)</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelBreakdown" class="panel" aria-labelledby="tabBreakdown">
+        <div class="print-only-header">
+          <h1 data-text="printHeaderTitle">Poland Private Rental Ryczałt &amp; Kaucja Worksheet</h1>
+          <p id="printHeaderMeta"></p>
+        </div>
+
+        <div class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span class="label" data-text="heroLabel">Annual Ryczałt Tax (PIT-28)</span>
+            <span id="statusBadge" class="status-pill">8.5% only</span>
+          </div>
+          <div class="hero-metric">
+            <output id="heroTotal" dir="ltr">0,00 zł</output>
+            <span id="heroEffRate" class="hero-pct num" dir="ltr">Effective 8.50%</span>
+          </div>
+          <p id="heroSub" class="hero-sub num"></p>
+
+          <div class="summary-tiles">
+            <div class="tile">
+              <span data-text="tileTax85">8.5% Tax</span>
+              <strong id="tileTax85Val" class="num" dir="ltr">0,00 zł</strong>
+            </div>
+            <div class="tile">
+              <span data-text="tileTax125">12.5% Excess</span>
+              <strong id="tileTax125Val" class="num" dir="ltr">0,00 zł</strong>
+            </div>
+            <div class="tile" id="tileKaucjaCard">
+              <span data-text="tileKaucja">Kaucja Cap</span>
+              <strong id="tileKaucjaVal" class="num" dir="ltr">OK</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card breakdown-card">
+          <h2 class="card-title" data-text="bdTitle">Ryczałt Breakdown &amp; Deposit Check</h2>
+          <div class="table-wrap">
+            <table class="bd-table">
+              <thead>
+                <tr>
+                  <th data-text="bdColItem">Component</th>
+                  <th class="num" data-text="bdColBase">Taxable base</th>
+                  <th class="num" data-text="bdColRate">Rate</th>
+                  <th class="num" data-text="bdColTax">Tax / Value</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody" class="num"></tbody>
+              <tfoot class="num">
+                <tr class="total-row">
+                  <th data-text="rowTotalTax">Total Annual Ryczałt (full PLN, art. 63)</th>
+                  <td id="footBase" dir="ltr">0,00 zł</td>
+                  <td id="footRate" dir="ltr">8.50%</td>
+                  <td id="footTax" dir="ltr">0,00 zł</td>
+                </tr>
+                <tr class="grand-row">
+                  <th colspan="3" data-text="rowNetRent">Net Rental Income After Tax</th>
+                  <td id="footNet" dir="ltr">0,00 zł</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div id="kaucjaBox" class="kaucja-box">
+            <div class="kaucja-head">
+              <span class="compare-title" data-text="kaucjaBoxTitle">Statutory Kaucja Deposit Check (0% Tax)</span>
+              <span id="kaucjaStatusPill" class="status-pill is-exempt">Compliant · 0% tax</span>
+            </div>
+            <div class="kaucja-grid num">
+              <div>
+                <small id="kaucjaProposedLabel">Proposed (2×)</small>
+                <strong id="kaucjaProposedVal" dir="ltr">7 000,00 zł</strong>
+              </div>
+              <div>
+                <small id="kaucjaCapLabel">Legal max (12×)</small>
+                <strong id="kaucjaCapVal" dir="ltr">42 000,00 zł</strong>
+              </div>
+            </div>
+            <p class="field-note" data-text="kaucjaReturnNote">Refundable kaucja is not taxable revenue. Must be returned within 1 month after move-out.</p>
+          </div>
+
+          <div class="compare-box">
+            <span class="compare-title" data-text="compareTitle">Individual (100k) vs Spouses Declaration (200k)</span>
+            <div class="compare-grid num">
+              <div>
+                <small data-text="compareInd">Individual 100k</small>
+                <strong id="cmpIndVal" dir="ltr">0,00 zł</strong>
+              </div>
+              <div>
+                <small data-text="compareSpouse">Spouses 200k</small>
+                <strong id="cmpSpouseVal" dir="ltr">0,00 zł</strong>
+              </div>
+              <div class="cmp-save">
+                <small data-text="compareSave">Spouses tax saving</small>
+                <strong id="cmpSaveVal" dir="ltr">0,00 zł</strong>
+              </div>
+            </div>
+          </div>
+
+          <details id="scheduleDetails" class="sched-details">
+            <summary id="scheduleSummary" data-text="scheduleSummary">Payment Schedule (12 periods · due 20th · PIT-28 by 30 Apr)</summary>
+            <div class="table-wrap">
+              <table class="bd-table sched-table">
+                <thead>
+                  <tr>
+                    <th data-text="schedColPeriod">Period</th>
+                    <th class="num" data-text="schedColRev">Revenue</th>
+                    <th class="num" data-text="schedColRate">Rate</th>
+                    <th class="num" data-text="schedColTax">Tax (PLN)</th>
+                    <th class="num" data-text="schedColDue">Due date</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleBody" class="num"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-primary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span data-text="copySummary">Copy</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9V2h12v7"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              <span data-text="printPdf">Print / A4</span>
+            </button>
+          </div>
+
+          <p id="disclaimerMain" class="disclaimer" data-text="disclaimerMain"></p>
+        </div>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Legal Basis</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <div class="dialog-share-row">
+      <button id="shareBtn" type="button" class="btn-primary dialog-share-btn" data-role="share">
+        <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/>
+          <circle cx="6" cy="12" r="3"/>
+          <circle cx="18" cy="19" r="3"/>
+          <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
+        </svg>
+        <span data-text="shareBtn">Share calculation</span>
+      </button>
+    </div>
+
+    <section class="help-section">
+      <h3 data-text="guideTitle">Poland Private Rental Legal Basis (2025–2026)</h3>
+      <p data-text-html="guideSec1"></p>
+      <p data-text-html="guideSec2"></p>
+      <p data-text-html="guideSec3"></p>
+      <p class="disclaimer" data-text="disclaimerMain"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,15 +388,20 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pl-najem-ryczalt&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pl-najem-ryczalt&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>
